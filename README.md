@@ -26,7 +26,7 @@ A strict TypeScript React frontend workbench for inspecting Energent.ai agent ta
 ## Prerequisites
 
 - **Node.js** >= 20 (tested on Node 22 / 24)
-- **npm** >= 10
+- **pnpm** >= 10 (configured via `packageManager` in `package.json`)
 - **Port `3000` must be available** when running the dev server (required by the official MSW mock backend CORS policy).
 
 ---
@@ -35,10 +35,10 @@ A strict TypeScript React frontend workbench for inspecting Energent.ai agent ta
 
 ```bash
 # 1. Install dependencies (automatically copies occt-import-js WASM assets to public/occt/)
-npm install
+pnpm install
 
 # 2. Start the development server on http://localhost:3000
-npm run dev
+pnpm dev
 ```
 
 Once started, open `http://localhost:3000`. Wait briefly for `Energent mock backend is ready now.` in the browser console; the conversation list will load automatically.
@@ -47,16 +47,16 @@ Once started, open `http://localhost:3000`. Wait briefly for `Energent mock back
 
 ## Available Scripts
 
-| Command              | Description                                                                                      |
-| -------------------- | ------------------------------------------------------------------------------------------------ |
-| `npm run dev`        | Syncs OCCT WASM assets (`predev`) and starts Vite dev server strictly on port `3000`.            |
-| `npm run test`       | Runs the full Vitest unit & MSW integration test suite once (`vitest run`).                      |
-| `npm run test:watch` | Runs Vitest in interactive watch mode for TDD.                                                   |
-| `npm run typecheck`  | Runs strict TypeScript checking across app and Node configs (`tsc -b --noEmit`).                 |
-| `npm run lint`       | Runs ESLint across all TypeScript/TSX source files.                                              |
-| `npm run build`      | Syncs OCCT WASM assets, runs TypeScript project build, and bundles production assets to `dist/`. |
-| `npm run preview`    | Serves the production `dist/` build locally on port `3000`.                                      |
-| `npm run copy:occt`  | Manually copies `occt-import-js.js` and `occt-import-js.wasm` into `public/occt/`.               |
+| Command            | Description                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| `pnpm dev`         | Syncs OCCT WASM assets (`predev`) and starts Vite dev server strictly on port `3000`.            |
+| `pnpm test`        | Runs the full Vitest unit & MSW integration test suite once (`vitest run`).                      |
+| `pnpm test:watch`  | Runs Vitest in interactive watch mode for TDD.                                                   |
+| `pnpm typecheck`   | Runs strict TypeScript checking across app and Node configs (`tsc -b --noEmit`).                 |
+| `pnpm lint`        | Runs ESLint across all TypeScript/TSX source files.                                              |
+| `pnpm build`       | Syncs OCCT WASM assets, runs TypeScript project build, and bundles production assets to `dist/`. |
+| `pnpm preview`     | Serves the production `dist/` build locally on port `3000`.                                      |
+| `pnpm copy:occt`   | Manually copies `occt-import-js.js` and `occt-import-js.wasm` into `public/occt/`.               |
 
 ---
 
@@ -65,7 +65,7 @@ Once started, open `http://localhost:3000`. Wait briefly for `Energent mock back
 Run the exact same full verification pipeline enforced by GitHub Actions (`.github/workflows/ci.yml`):
 
 ```bash
-npm run typecheck && npm run lint && npm run test && npm run build
+pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
 
 ---
