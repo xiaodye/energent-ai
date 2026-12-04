@@ -117,4 +117,21 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 2. **3D 零件树 + 测量 + 点选标注回填对话（Pin-to-Prompt）**（将只读预览升级为真正的 AI CAD 协同工作台）；
 3. **检查点分叉重跑（Checkpoint & Branch）**（需后端配合，对长任务用户留存提升最大）。
 
+---
+
+## 我是如何构建这个项目的
+
+本项目采用 **Antigravity（Gemini 4 Neon）** 结合 [mattpocock/skills](https://github.com/mattpocock/skills) 的 **Grill Me** 工程化编程工作流完成，核心思路是将 AI 编程纳入严谨的软件工程闭环，而非一次性“抽卡式”生成：
+
+1. **仓库规则初始化（`/setup-matt-pocock-skills`）**：在 `AGENTS.md` 与 `docs/agents/` 中配置本地 Markdown 任务追踪与领域文档规范，让后续所有工程 Skill 共享一致上下文。
+2. **编码前深度需求对齐（`/grill-me`）**：在写第一行代码前，以决策树访谈逐项拷问并确认每个关键技术决策：
+   - 实地查看参考分享页与官方 `mock-backend.mjs`，以真实事实驱动架构，避免拍脑袋假设；
+   - 评估并优化了初始技术栈（将 Next.js + HeroUI 调整为 Vite + React 19 + Tailwind v4 + shadcn/ui，消除 MSW 与 WebGL 的 SSR 摩擦；并在发现真实产出为 `.step` CAD 模型后引入 `occt-import-js` Web Worker 后台解析，同时补齐 `.3mf` 支持）；
+   - 提前验证出游标分页为向后拉取更早历史（`next_cursor`），避免了分页顺序颠倒和跨页配对断裂。
+3. **规格化与垂直切片拆解（`/to-spec` → `/to-tickets`）**：先对齐最小化、高层次的测试接缝（HTTP MSW 主接缝 + 3D 视口窄接缝），输出完整 Spec，再按“曳光弹”原则拆分为 6 个端到端可独立验证的垂直切片。
+4. **TDD 实现、双轴代码审查与 PR 纪律（`/implement` + `/tdd` + `/code-review`）**：
+   - 每个切片都在独立 Feature 分支上按“先红后绿”的 TDD 节奏实现，提 PR 并附带改动说明、设计原因与测试验证，全部通过 GitHub Actions CI（`typecheck`、`lint`、`test`、`build`）绿灯后才合并，全程不在 `main` 直接开发；
+   - 合并前并行运行 **Standards（代码规范与坏味道）** 与 **Spec（需求契合度）** 双轴审查，精准揪出并修复了桌面端拖拽条定位偏移、浅色模式下 3D 视口配色、3D 相机按模型高度动态居中、远端 `.md` Markdown 渲染以及未知 `tool_action` 严格过滤等真实问题。
+
+
 

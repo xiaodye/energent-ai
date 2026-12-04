@@ -117,4 +117,21 @@ Given Energent.ai's focus on long-running, multi-subagent engineering and CAD wo
 2. **3D Part Tree + Measurement + Pin-to-Prompt** *(transforms a read-only viewer into an interactive AI CAD workbench)*.
 3. **Checkpoint & Branch** *(requires backend support, highest retention impact for long-running engineering tasks)*.
 
+---
+
+## How I Built This Project
+
+This project was built using **Antigravity (Gemini 4 Neon)** paired with the **Grill Me** engineering workflow from [mattpocock/skills](https://github.com/mattpocock/skills) — treating AI coding as structured software engineering rather than one-shot prompting:
+
+1. **Workspace Setup (`/setup-matt-pocock-skills`)**: Initialized repository conventions in `AGENTS.md` and `docs/agents/` (local markdown issue tracking and domain doc rules) so every subsequent skill shared the same ground rules.
+2. **Design Alignment Before Coding (`/grill-me`)**: Instead of jumping straight into code, I used an iterative decision-tree interview to challenge every assumption upfront:
+   - Inspected the live reference Energent.ai shared page and real `mock-backend.mjs` behavior before locking architecture.
+   - Re-evaluated the initial stack proposal (pivoting from Next.js + HeroUI to Vite + React 19 + Tailwind v4 + shadcn/ui for frictionless MSW Service Worker and WebGL integration, and adding `occt-import-js` in a Web Worker after discovering real deliverables are `.step` CAD models).
+   - Verified backward cursor pagination order (`next_cursor` paginates into older history) and `.3mf` deliverable formats directly from the mock fixtures.
+3. **Spec & Vertical-Slice Tickets (`/to-spec` → `/to-tickets`)**: Locked down minimal, high-level testing seams first (the HTTP boundary via MSW + a narrow 3D viewport adapter seam), synthesized a full specification, and decomposed delivery into 6 tracer-bullet vertical slices (each spanning data/state, UI, and tests).
+4. **TDD, Dual-Axis Code Review & PR Discipline (`/implement` + `/tdd` + `/code-review`)**:
+   - Implemented every vertical slice test-first on its own feature branch, opened a documented GitHub PR, and merged only after GitHub Actions CI (`typecheck`, `lint`, `test`, `build`) passed — with zero direct commits to `main`.
+   - Ran a parallel two-axis **Code Review** (Standards Reviewer + Spec Reviewer) across the full diff, catching and fixing real defects before final merge (desktop resize splitter anchor, light-mode 3D canvas theming, dynamic bounding-box `targetY` camera centering, remote `.md` Markdown rendering, and strict filtering of unknown tool actions).
+
+
 
