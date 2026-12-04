@@ -10,6 +10,8 @@ export default tseslint.config(
       'dist',
       'coverage',
       'public/mockServiceWorker.js',
+      'public/occt/**',
+      'public/occt-step-worker.js',
       'src/mock-backend.mjs',
     ],
   },

@@ -115,6 +115,9 @@ describe('Output Files, Tool/Thinking Cards & Multi-Tab Detail Panel (Ticket 03)
       http.get('/api/v1/shared/:conversationId/messages', () =>
         HttpResponse.json(FILES_AND_TOOLS_RESPONSE),
       ),
+      http.get('https://cdn.dev.energent.ai/cube_2000.step', () =>
+        new HttpResponse(null, { status: 500 }),
+      ),
     );
 
     renderWithProviders(<App />);

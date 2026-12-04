@@ -5,7 +5,15 @@ import type { OutputFileItem } from '@/types/timeline';
 export type PreviewFileCategory = 'image' | '3d' | 'text' | 'archive' | 'other';
 
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg']);
-const MODEL_3D_EXTENSIONS = new Set(['step', 'stp', 'glb', 'gltf', 'stl', 'obj']);
+const MODEL_3D_EXTENSIONS = new Set([
+  'step',
+  'stp',
+  '3mf',
+  'glb',
+  'gltf',
+  'stl',
+  'obj',
+]);
 const TEXT_EXTENSIONS = new Set([
   'md',
   'txt',

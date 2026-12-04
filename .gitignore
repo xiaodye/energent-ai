@@ -1,6 +1,7 @@
 node_modules/
 dist/
 coverage/
+public/occt/
 .scratch/
 .DS_Store
 *.local
