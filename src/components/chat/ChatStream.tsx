@@ -1,7 +1,13 @@
-import { AlertCircle, PanelLeftOpen, RefreshCw } from 'lucide-react';
+import { useMemo } from 'react';
+import { AlertCircle, Cpu, PanelLeftOpen, RefreshCw } from 'lucide-react';
 import type { RawEvent } from '@/types/api';
+import { formatTokenCount, normalizeEvents } from '@/lib/event-normalizer';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { UserMessageCard } from './UserMessageCard';
+import { AssistantMessageCard } from './AssistantMessageCard';
+import { QuestionCard } from './QuestionCard';
+import { PlanCard } from './PlanCard';
 
 export interface ChatStreamProps {
   title: string | null;
@@ -22,11 +28,17 @@ export function ChatStream({
   onExpandSidebar,
   onRetry,
 }: ChatStreamProps) {
-  const visibleMessages = events.filter(
-    (event) =>
-      (event.type === 'user' || event.type === 'assistant') &&
-      typeof event.text === 'string' &&
-      event.text.trim().length > 0,
+  const { items, latestContextUsage } = useMemo(
+    () => normalizeEvents(events),
+    [events],
+  );
+
+  const renderableItems = items.filter(
+    (item) =>
+      item.kind === 'user_message' ||
+      item.kind === 'assistant_message' ||
+      item.kind === 'question_card' ||
+      item.kind === 'plan_card',
   );
 
   return (
@@ -48,6 +60,19 @@ export function ChatStream({
             {title ?? 'Energent.ai 任务工作台'}
           </h1>
         </div>
+
+        {latestContextUsage && (
+          <div
+            title={`上下文用量：${latestContextUsage.total_context_tokens.toLocaleString()} / ${latestContextUsage.max_context_tokens.toLocaleString()} tokens`}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[11px] text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+          >
+            <Cpu className="h-3 w-3 text-slate-400" />
+            <span>
+              {formatTokenCount(latestContextUsage.total_context_tokens)} /{' '}
+              {formatTokenCount(latestContextUsage.max_context_tokens)}
+            </span>
+          </div>
+        )}
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
@@ -78,30 +103,48 @@ export function ChatStream({
             <div className="py-20 text-center text-sm text-slate-400 dark:text-slate-500">
               请从左侧选择一个任务对话
             </div>
-          ) : visibleMessages.length === 0 ? (
+          ) : renderableItems.length === 0 ? (
             <div className="py-20 text-center text-sm text-slate-400 dark:text-slate-500">
               当前对话暂无消息记录
             </div>
           ) : (
-            visibleMessages.map((event, index) =>
-              event.type === 'user' ? (
-                <div
-                  key={`${event.message_id}-${index}`}
-                  className="flex justify-end"
-                >
-                  <div className="max-w-[80%] rounded-2xl rounded-tr-sm border border-blue-100 bg-blue-50/90 px-4 py-2.5 text-sm leading-relaxed text-slate-800 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-slate-100">
-                    <p className="whitespace-pre-wrap">{event.text?.trim()}</p>
-                  </div>
-                </div>
-              ) : (
-                <article
-                  key={`${event.message_id}-${index}`}
-                  className="rounded-2xl border border-slate-200/90 bg-white px-5 py-4 text-sm leading-relaxed text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
-                >
-                  <p className="whitespace-pre-wrap">{event.text?.trim()}</p>
-                </article>
-              ),
-            )
+            renderableItems.map((item) => {
+              switch (item.kind) {
+                case 'user_message':
+                  return (
+                    <UserMessageCard
+                      key={item.id}
+                      text={item.text}
+                      timestamp={item.timestamp}
+                    />
+                  );
+                case 'assistant_message':
+                  return (
+                    <AssistantMessageCard
+                      key={item.id}
+                      text={item.text}
+                      timestamp={item.timestamp}
+                    />
+                  );
+                case 'question_card':
+                  return (
+                    <QuestionCard
+                      key={item.id}
+                      questions={item.questions}
+                      answers={item.answers}
+                      timestamp={item.timestamp}
+                    />
+                  );
+                case 'plan_card':
+                  return (
+                    <PlanCard
+                      key={item.id}
+                      steps={item.steps}
+                      allCompleted={item.allCompleted}
+                    />
+                  );
+              }
+            })
           )}
         </div>
       </div>
