@@ -4,7 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "copy:occt": "node scripts/copy-occt.mjs",
+    "postinstall": "node scripts/copy-occt.mjs",
+    "predev": "node scripts/copy-occt.mjs",
     "dev": "vite --port 3000",
+    "prebuild": "node scripts/copy-occt.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview --port 3000",
     "typecheck": "tsc -b --noEmit",
@@ -13,15 +17,19 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@tanstack/react-query": "^5.76.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.511.0",
     "msw": "^2.8.4",
+    "occt-import-js": "^0.0.23",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "tailwind-merge": "^3.3.0",
+    "three": "^0.187.0",
     "zustand": "^5.0.4"
   },
   "devDependencies": {
@@ -33,6 +41,7 @@
     "@types/node": "^22.15.17",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^4.4.1",
     "eslint": "^9.26.0",
     "eslint-plugin-react-hooks": "^5.2.0",

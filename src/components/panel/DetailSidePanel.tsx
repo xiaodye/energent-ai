@@ -15,6 +15,7 @@ import type { DetailTab } from '@/types/panel';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
 import { MarkdownContent } from '@/components/chat/MarkdownContent';
+import { Model3DViewer } from '@/components/panel/Model3DViewer';
 import { cn } from '@/lib/cn';
 
 function TabKindIcon({ kind }: { kind: DetailTab['kind'] }) {
@@ -143,29 +144,7 @@ function TabBody({ tab }: { tab: DetailTab }) {
   }
 
   if (tab.kind === '3d') {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-3 bg-slate-900 p-8 text-center text-slate-200">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-400/30">
-          <Box className="h-7 w-7" />
-        </span>
-        <div className="space-y-1">
-          <p className="text-sm font-medium text-white">{tab.title}</p>
-          <p className="text-xs text-slate-400">
-            3D 交互查看器入口已就绪，可通过下方按钮下载原模型文件。
-          </p>
-        </div>
-        <a
-          href={tab.url}
-          download={tab.title}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700"
-        >
-          <Download className="h-3.5 w-3.5" />
-          下载模型文件
-        </a>
-      </div>
-    );
+    return <Model3DViewer url={tab.url} fileName={tab.title} />;
   }
 
   return (
