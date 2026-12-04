@@ -8,6 +8,9 @@ import { UserMessageCard } from './UserMessageCard';
 import { AssistantMessageCard } from './AssistantMessageCard';
 import { QuestionCard } from './QuestionCard';
 import { PlanCard } from './PlanCard';
+import { ThinkingCard } from './ThinkingCard';
+import { ToolCallCard } from './ToolCallCard';
+import { OutputFileGrid } from './OutputFileGrid';
 
 export interface ChatStreamProps {
   title: string | null;
@@ -38,7 +41,10 @@ export function ChatStream({
       item.kind === 'user_message' ||
       item.kind === 'assistant_message' ||
       item.kind === 'question_card' ||
-      item.kind === 'plan_card',
+      item.kind === 'plan_card' ||
+      item.kind === 'thinking_card' ||
+      item.kind === 'tool_card' ||
+      item.kind === 'file_group',
   );
 
   return (
@@ -143,6 +149,21 @@ export function ChatStream({
                       allCompleted={item.allCompleted}
                     />
                   );
+                case 'thinking_card':
+                  return <ThinkingCard key={item.id} text={item.text} />;
+                case 'tool_card':
+                  return (
+                    <ToolCallCard
+                      key={item.id}
+                      toolUseId={item.toolUseId}
+                      label={item.label}
+                      summary={item.summary}
+                      status={item.status}
+                      visualization={item.visualization}
+                    />
+                  );
+                case 'file_group':
+                  return <OutputFileGrid key={item.id} files={item.files} />;
               }
             })
           )}
