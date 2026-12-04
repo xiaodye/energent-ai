@@ -1,4 +1,4 @@
-蓝森
+# 作者：蓝森
 
 # Energent.ai 任务工作台
 
@@ -10,16 +10,16 @@
 
 ## 技术栈与选型理由
 
-| 分层 | 选型 | 为什么这么选 |
-| --- | --- | --- |
-| **构建与核心框架** | **Vite 6 + React 19 + TypeScript（严格模式）** | 本项目是纯前端交互工作台，需在 `3000` 端口接入基于浏览器的 ESM Service Worker 模拟后端（`msw/browser`）。相比 SSR 框架，Vite 与 MSW、WebGL 零水合冲突、启动极快且与 Vitest 共享配置；开启 `strict`、`noUncheckedIndexedAccess`、`noUnusedLocals` 可在编译期拦截契约边界问题。 |
-| **样式与组件** | **Tailwind CSS v4 + shadcn/ui（`@radix-ui/react-switch`）+ Lucide Icons** | 与 Energent.ai 极简细边框的工程工作台视觉风格高度契合，无冗余运行时样式包袱，兼顾无障碍交互、深浅色主题切换及 React 19 兼容性。 |
-| **服务端状态** | **TanStack Query v5** | `useInfiniteQuery` 原生契合游标向后分页（`limit=100&cursor=`），并在快速切换对话时自动取消过期请求防竞态；`useQuery({ enabled: open, staleTime: Infinity })` 实现子智能体步骤展开懒加载且二次展开直接命中缓存。 |
-| **客户端 UI 状态** | **Zustand** | 轻量管理选中对话、右侧多 Tab 状态、面板宽度与最大化、紧凑视图开关及深色模式持久化；细粒度订阅确保拖拽面板调宽时不会触发长聊天列表重渲染。 |
-| **3D CAD 查看器** | **Three.js + React Three Fiber v9 + Drei + `occt-import-js`（Web Worker）** | 真实任务产出包含 `.step` CAD 模型与 `.3mf` 装配体，Three.js 原生无法直接解析 `.step`。通过独立 Web Worker 运行 `occt-import-js`（OpenCASCADE WASM）在后台将 STEP 离散化为三维网格，避免复杂装配体阻塞主线程；R3F + Drei 提供轨道旋转/平移/缩放、包围盒自动居中、网格/坐标轴与线框切换。3D 渲染器与加载器均做动态导入代码分割，不影响首屏加载。 |
-| **内容渲染与数据清洗** | **`react-markdown` + `remark-gfm` + 纯函数事件归并器** | 安全渲染富文本 Markdown（标题、列表、代码块、GFM 表格）避免 XSS；纯函数事件归并器负责跨分页按 `tool_use_id` 配对 `tool_action`/`tool_result`、剥离 `<system_instruction>`、解析 `<question_answers>` 回填问题卡片、聚合连续输出文件，并按契约静默忽略未知事件类型或动作。 |
-| **模拟后端** | **MSW v2（`src/mock-backend.mjs`）** | 通过 `public/mockServiceWorker.js` 在浏览器层拦截全部 API 合同请求；应用入口 `src/main.tsx` 先 `await startMock()` 就绪再挂载 React，彻底消除首屏请求竞态。 |
-| **测试与持续集成** | **Vitest + React Testing Library + MSW（`msw/node`）+ Happy DOM + ESLint + GitHub Actions** | 在 HTTP 边界通过 MSW 进行高层次集成测试（贯穿 React、Query、Zustand 与归并器），配合事件归并器与 3D 归一化纯单测以及 3D 视口适配接缝测试；GitHub Actions 对每个 PR 自动执行类型检查、Lint、测试与构建门禁。 |
+| 分层                   | 选型                                                                                        | 为什么这么选                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **构建与核心框架**     | **Vite 6 + React 19 + TypeScript（严格模式）**                                              | 本项目是纯前端交互工作台，需在 `3000` 端口接入基于浏览器的 ESM Service Worker 模拟后端（`msw/browser`）。相比 SSR 框架，Vite 与 MSW、WebGL 零水合冲突、启动极快且与 Vitest 共享配置；开启 `strict`、`noUncheckedIndexedAccess`、`noUnusedLocals` 可在编译期拦截契约边界问题。                                                                  |
+| **样式与组件**         | **Tailwind CSS v4 + shadcn/ui（`@radix-ui/react-switch`）+ Lucide Icons**                   | 与 Energent.ai 极简细边框的工程工作台视觉风格高度契合，无冗余运行时样式包袱，兼顾无障碍交互、深浅色主题切换及 React 19 兼容性。                                                                                                                                                                                                                |
+| **服务端状态**         | **TanStack Query v5**                                                                       | `useInfiniteQuery` 原生契合游标向后分页（`limit=100&cursor=`），并在快速切换对话时自动取消过期请求防竞态；`useQuery({ enabled: open, staleTime: Infinity })` 实现子智能体步骤展开懒加载且二次展开直接命中缓存。                                                                                                                                |
+| **客户端 UI 状态**     | **Zustand**                                                                                 | 轻量管理选中对话、右侧多 Tab 状态、面板宽度与最大化、紧凑视图开关及深色模式持久化；细粒度订阅确保拖拽面板调宽时不会触发长聊天列表重渲染。                                                                                                                                                                                                      |
+| **3D CAD 查看器**      | **Three.js + React Three Fiber v9 + Drei + `occt-import-js`（Web Worker）**                 | 真实任务产出包含 `.step` CAD 模型与 `.3mf` 装配体，Three.js 原生无法直接解析 `.step`。通过独立 Web Worker 运行 `occt-import-js`（OpenCASCADE WASM）在后台将 STEP 离散化为三维网格，避免复杂装配体阻塞主线程；R3F + Drei 提供轨道旋转/平移/缩放、包围盒自动居中、网格/坐标轴与线框切换。3D 渲染器与加载器均做动态导入代码分割，不影响首屏加载。 |
+| **内容渲染与数据清洗** | **`react-markdown` + `remark-gfm` + 纯函数事件归并器**                                      | 安全渲染富文本 Markdown（标题、列表、代码块、GFM 表格）避免 XSS；纯函数事件归并器负责跨分页按 `tool_use_id` 配对 `tool_action`/`tool_result`、剥离 `<system_instruction>`、解析 `<question_answers>` 回填问题卡片、聚合连续输出文件，并按契约静默忽略未知事件类型或动作。                                                                      |
+| **模拟后端**           | **MSW v2（`src/mock-backend.mjs`）**                                                        | 通过 `public/mockServiceWorker.js` 在浏览器层拦截全部 API 合同请求；应用入口 `src/main.tsx` 先 `await startMock()` 就绪再挂载 React，彻底消除首屏请求竞态。                                                                                                                                                                                    |
+| **测试与持续集成**     | **Vitest + React Testing Library + MSW（`msw/node`）+ Happy DOM + ESLint + GitHub Actions** | 在 HTTP 边界通过 MSW 进行高层次集成测试（贯穿 React、Query、Zustand 与归并器），配合事件归并器与 3D 归一化纯单测以及 3D 视口适配接缝测试；GitHub Actions 对每个 PR 自动执行类型检查、Lint、测试与构建门禁。                                                                                                                                    |
 
 ---
 
@@ -47,16 +47,16 @@ npm run dev
 
 ## 常用命令说明
 
-| 命令 | 说明 |
-| --- | --- |
-| `npm run dev` | 自动同步 OCCT WASM 资源（`predev`）并固定在 `3000` 端口启动 Vite 开发服务器。 |
-| `npm run test` | 运行全量 Vitest 单元测试与 MSW 集成测试（单次执行 `vitest run`）。 |
-| `npm run test:watch` | 以监听模式运行 Vitest，适用于本地 TDD 开发。 |
-| `npm run typecheck` | 执行严格 TypeScript 全量类型检查（`tsc -b --noEmit`）。 |
-| `npm run lint` | 对所有 TypeScript / TSX 源码执行 ESLint 检查。 |
-| `npm run build` | 同步 OCCT WASM 资源、执行 TypeScript 工程校验并打包生产产物至 `dist/`。 |
-| `npm run preview` | 在 `3000` 端口本地预览 `dist/` 生产构建产物。 |
-| `npm run copy:occt` | 手动将 `occt-import-js.js` 和 `occt-import-js.wasm` 复制到 `public/occt/`。 |
+| 命令                 | 说明                                                                          |
+| -------------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`        | 自动同步 OCCT WASM 资源（`predev`）并固定在 `3000` 端口启动 Vite 开发服务器。 |
+| `npm run test`       | 运行全量 Vitest 单元测试与 MSW 集成测试（单次执行 `vitest run`）。            |
+| `npm run test:watch` | 以监听模式运行 Vitest，适用于本地 TDD 开发。                                  |
+| `npm run typecheck`  | 执行严格 TypeScript 全量类型检查（`tsc -b --noEmit`）。                       |
+| `npm run lint`       | 对所有 TypeScript / TSX 源码执行 ESLint 检查。                                |
+| `npm run build`      | 同步 OCCT WASM 资源、执行 TypeScript 工程校验并打包生产产物至 `dist/`。       |
+| `npm run preview`    | 在 `3000` 端口本地预览 `dist/` 生产构建产物。                                 |
+| `npm run copy:occt`  | 手动将 `occt-import-js.js` 和 `occt-import-js.wasm` 复制到 `public/occt/`。   |
 
 ---
 
@@ -67,3 +67,24 @@ npm run dev
 ```bash
 npm run typecheck && npm run lint && npm run test && npm run build
 ```
+
+---
+
+## 产品评价
+
+从前端视角来看，智能代理（AI Agent）产品区别于传统 CRUD 应用的核心特征在于：**长周期异步任务编排、高频流式状态更新、超长嵌套历史记录以及重型产物预览（图片、Markdown、3D CAD 模型）**。以下 3 项指标用于持续衡量并治理本产品的前端体验与工程质量。
+
+### 核心前端指标表
+
+| 指标 | 该指标是什么 | 为何重要 | 如何进行测量（工具 / 设备 / 网络限速 / 缓存状态 / 测试次数） | 初始值（Baseline） | 目标值（Target） |
+| --- | --- | --- | --- | --- | --- |
+| **1. 首次有效反馈延迟（TTFT / 感知响应速度）** | 从用户触发操作（首次打开页面、切换对话、点击展开子智能体卡片）到屏幕上绘制出首个有效状态/内容（首屏消息卡、计划卡或子智能体步骤在 `requestAnimationFrame` 后落屏）的耗时。 | Agent 执行常持续数分钟，若界面长时间空白或无反馈，用户会误判系统卡死；快速给出首屏/首步反馈是建立掌控感与流畅体验的关键。 | **工具：** Chrome DevTools Performance + User Timing API（`performance.mark`/`measure`）+ Lighthouse。<br>**设备：** 桌面端 1440×900（MacBook Pro M 系列，受限场景叠加 4× CPU 降速）。<br>**网络限速：** Fast 4G（下行 `10 Mbps` / 上行 `1.5 Mbps`，`40 ms` RTT）与 Slow 4G（`1.6 Mbps`，`150 ms` RTT）。<br>**浏览器缓存状态：** 冷启动场景勾选 `Disable cache` 并清空站点数据（保留 MSW 注册）；热启动场景开启缓存测量二次切换与已缓存子智能体展开。<br>**测试次数：** 每个场景连续测 **5 次**，取中位数与 P95。 | **待采集实验基线（TBD）** *(需在左列标准环境下采集 5 次中位数填入)*。<br>当前构建基线：首屏主包 `274.7 kB` gzip（Three.js 与 OCCT 加载器已懒加载拆分出首屏）。 | 冷启动 P75 `< 1.2 s`（Fast 4G）；<br>已缓存会话切换 / 子智能体二次展开 `< 150 ms`；<br>首次懒加载子智能体步骤 P95 `< 600 ms`。 |
+| **2. 高频与长会话交互流畅度（INP、长任务与 3D/滚动帧率）** | 用户交互到下一次绘制的延迟（**INP**）、主线程阻塞长任务（`longtask > 50 ms` 次数与耗时），以及超长历史滚动、面板拖拽调宽、流式更新与 `.step` 3D 解析/轨道旋转时的帧率（FPS）。 | 高频流式渲染、数百条嵌套卡片（如机器狗超长对话）以及浏览器端 WASM 离散化 3D 模型极易阻塞主线程，导致滚动掉帧、按钮无响应甚至标签页崩溃。 | **工具：** `web-vitals`（`onINP`）、Chrome DevTools Performance（`PerformanceObserver` 监控 `longtask`、FPS 面板与内存堆快照）。<br>**设备：** 桌面端 1440×900（4× CPU 降速）+ 移动端模拟 390×844（验证抽屉交互）。<br>**网络限速：** Fast 4G（数据加载完成后，在最长对话与 `.step` 模型上做 CPU 交互压测）。<br>**浏览器缓存状态：** 热缓存（聚焦运行时渲染、解析与交互开销）。<br>**测试次数：** 连续执行 **5 轮脚本化交互**（滚动完整历史、切换紧凑视图、拖拽预览面板宽度、加载并旋转 `.step` 模型、切换深浅色主题）。 | **待采集实验基线（TBD）** *(需在左列标准环境下采集 5 轮 P75/中位数填入)*。<br>当前已落地的架构防护：`.step` WASM 解析位于独立 Web Worker；Zustand 隔离面板状态；卡片使用 `React.memo`。 | INP P75 `< 200 ms`（Core Web Vitals 良好线）；<br>滚动与 `.step` 解析期间 `> 200 ms` 主线程长任务为 `0`；<br>滚动与 3D 旋转帧率 `≥ 55 fps`（掉帧率 `< 2%`）；<br>连续开关 10 次 3D Tab 后无持续内存/显存泄漏。 |
+| **3. 事件流一致性与产物渲染成功率（前端韧性）** | 事件归并准确性（`tool_action` ↔ `tool_result` 配对、跨游标分页一致性、`<question_answers>` 答案回填、未知事件静默容错）以及多类产物（图片、Markdown、3D 模型）的无崩溃渲染成功率。 | 相比可见报错，静默错乱（丢消息、卡片永久转圈、快速切会话串数据、3D WebGL 异常导致整页白屏）会更彻底地摧毁用户对智能体平台的信任。 | **工具：** Vitest + React Testing Library + MSW（`msw/node` 故障注入：500 错误、延迟竞态响应、跨页配对、未知字段）+ RUM 异常监控（`ErrorBoundary` / `window.onerror`）。<br>**设备：** GitHub Actions Linux CI 环境 + 桌面端 Chrome（3 条官方会话实测）。<br>**网络限速：** 通过 MSW 模拟正常、慢响应竞态（`200 ms+` 延迟）与接口异常（HTTP `500` / 断网）。<br>**浏览器缓存状态：** 每次测试重置独立 QueryClient 与 Zustand 状态（冷态隔离）。<br>**测试次数：** **每次 PR 自动执行**全量 8 组 / 21 项测试 + **≥ 20 次故障注入回归**与全部 3 条官方会话人工走查。 | CI 自动化测试 **21/21（100%）** 全部通过（0 未捕获异常）；<br>线上 RUM 异常率与 3D 解析成功率：**待上线后采集基线（TBD）**。 | 未捕获 JS 异常与白屏率为 `0`；<br>快速切会话竞态隔离与跨页 `tool_use_id` 配对准确率 `100%`；<br>图片/Markdown 预览成功率 `≥ 99.5%`；<br>3D `.step`/`.3mf` 解析成功率 `≥ 98%`，失败时 `100%` 降级提供重试与原文件下载。 |
+
+### 工程实施与持续衡量方式
+
+- **可观测埋点**：在会话切换、子智能体展开与 3D 模型解析起止点埋入 `performance.mark` / `performance.measure`，配合 `web-vitals`（`onINP`）与 `PerformanceObserver`（`longtask`）按 P50/P75/P95 分位上报至 RUM 监控。
+- **主线程保护与资源释放**：通过 `public/occt-step-worker.js` 在后台线程完成 OpenCASCADE `.step` 解析；用 Zustand 隔离高频 UI 状态并配合 `React.memo` 减少无效重渲染；在 3D Tab 切换或卸载时显式调用 `geometry.dispose()` 与 `material.dispose()` 释放 WebGL 资源。
+- **契约韧性与 CI 门禁**：以严格 TypeScript + 纯函数事件归并器吸收后端结构演进，用独立 `ErrorBoundary` 隔离 3D 视口故障，并在 GitHub Actions 中强制执行 `typecheck`、`lint`、`test`、`build` 四项门禁。
+
