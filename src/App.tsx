@@ -4,6 +4,7 @@ import { fetchConversationMessages, fetchConversations } from '@/api/client';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { ConversationSidebar } from '@/components/sidebar/ConversationSidebar';
 import { ChatStream } from '@/components/chat/ChatStream';
+import { DetailSidePanel } from '@/components/panel/DetailSidePanel';
 
 export function App() {
   const activeConversationId = useWorkbenchStore(
@@ -69,6 +70,8 @@ export function App() {
           void messagesQuery.refetch();
         }}
       />
+
+      <DetailSidePanel />
     </div>
   );
 }
