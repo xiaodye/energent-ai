@@ -49,6 +49,7 @@ describe('Model3DViewer (Ticket 05)', () => {
       group: {} as LoadedModel3D['group'],
       meshCount: 3,
       triangleCount: 1200,
+      targetY: 2,
       cameraDistance: 6,
       dispose: vi.fn(),
     });
@@ -80,6 +81,7 @@ describe('Model3DViewer (Ticket 05)', () => {
         group: {} as LoadedModel3D['group'],
         meshCount: 1,
         triangleCount: 12,
+        targetY: 1,
         cameraDistance: 6,
         dispose: vi.fn(),
       };

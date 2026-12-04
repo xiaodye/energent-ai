@@ -53,10 +53,10 @@ class ViewportErrorBoundary extends Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="flex h-full flex-col items-center justify-center gap-3 bg-slate-900 p-6 text-center text-slate-200">
-          <AlertCircle className="h-7 w-7 text-amber-400" />
+        <div className="flex h-full flex-col items-center justify-center gap-3 bg-slate-100 p-6 text-center text-slate-700 dark:bg-slate-900 dark:text-slate-200">
+          <AlertCircle className="h-7 w-7 text-amber-500" />
           <p className="text-sm font-medium">WebGL 3D 渲染初始化失败</p>
-          <p className="max-w-xs text-xs text-slate-400">
+          <p className="max-w-xs text-xs text-slate-500 dark:text-slate-400">
             当前浏览器环境可能不支持 WebGL，你可以直接下载原文件查看。
           </p>
           <a
@@ -131,8 +131,8 @@ export function Model3DViewer({
   const ActiveViewport = ViewportComponent ?? LazyModel3DCanvas;
 
   return (
-    <div className="relative flex h-full w-full flex-col bg-slate-900">
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/95 px-3 py-2 text-xs text-slate-200">
+    <div className="relative flex h-full w-full flex-col bg-slate-200 dark:bg-slate-900">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 px-3 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900/95 dark:text-slate-200">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -140,7 +140,7 @@ export function Model3DViewer({
             title="重置视角"
             disabled={!model}
             onClick={() => setResetSignal((prev) => prev + 1)}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>重置视角</span>
@@ -156,8 +156,8 @@ export function Model3DViewer({
             className={cn(
               'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
               showGrid
-                ? 'border-blue-500/70 bg-blue-600/25 text-blue-200'
-                : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700',
+                ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:bg-blue-600/25 dark:text-blue-200'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700',
             )}
           >
             <Grid3x3 className="h-3.5 w-3.5" />
@@ -174,8 +174,8 @@ export function Model3DViewer({
             className={cn(
               'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40',
               wireframe
-                ? 'border-blue-500/70 bg-blue-600/25 text-blue-200'
-                : 'border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700',
+                ? 'border-blue-500/70 bg-blue-50 text-blue-700 dark:bg-blue-600/25 dark:text-blue-200'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700',
             )}
           >
             <Box className="h-3.5 w-3.5" />
@@ -184,7 +184,7 @@ export function Model3DViewer({
         </div>
 
         {model && (
-          <div className="font-mono text-[11px] text-slate-400">
+          <div className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
             {model.meshCount} 个网格 · {model.triangleCount.toLocaleString()} 面
           </div>
         )}
@@ -192,8 +192,8 @@ export function Model3DViewer({
 
       <div className="relative min-h-0 flex-1">
         {loading ? (
-          <div className="flex h-full flex-col items-center justify-center gap-2.5 text-xs text-slate-300">
-            <Loader2 className="h-6 w-6 animate-spin text-blue-400" />
+          <div className="flex h-full flex-col items-center justify-center gap-2.5 text-xs text-slate-600 dark:text-slate-300">
+            <Loader2 className="h-6 w-6 animate-spin text-blue-500" />
             <span>正在解析 3D 模型（{fileName}）...</span>
           </div>
         ) : error ? (
@@ -201,10 +201,14 @@ export function Model3DViewer({
             role="alert"
             className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center"
           >
-            <AlertCircle className="h-7 w-7 text-red-400" />
+            <AlertCircle className="h-7 w-7 text-red-500 dark:text-red-400" />
             <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">3D 模型加载失败</p>
-              <p className="max-w-xs text-xs text-slate-400">{error}</p>
+              <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                3D 模型加载失败
+              </p>
+              <p className="max-w-xs text-xs text-slate-500 dark:text-slate-400">
+                {error}
+              </p>
             </div>
             <div className="flex items-center gap-2">
               <Button
@@ -231,8 +235,8 @@ export function Model3DViewer({
           <ViewportErrorBoundary url={url} fileName={fileName}>
             <Suspense
               fallback={
-                <div className="flex h-full items-center justify-center gap-2 text-xs text-slate-300">
-                  <Loader2 className="h-5 w-5 animate-spin text-blue-400" />
+                <div className="flex h-full items-center justify-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                  <Loader2 className="h-5 w-5 animate-spin text-blue-500" />
                   <span>正在初始化 3D 视口...</span>
                 </div>
               }
@@ -249,7 +253,7 @@ export function Model3DViewer({
         ) : null}
 
         {model && (
-          <div className="pointer-events-none absolute right-3 bottom-2.5 rounded-md bg-slate-950/70 px-2 py-1 text-[10px] text-slate-400 backdrop-blur-xs">
+          <div className="pointer-events-none absolute right-3 bottom-2.5 rounded-md bg-white/80 px-2 py-1 text-[10px] text-slate-600 backdrop-blur-xs dark:bg-slate-950/70 dark:text-slate-400">
             左键旋转 · 右键平移 · 滚轮缩放
           </div>
         )}

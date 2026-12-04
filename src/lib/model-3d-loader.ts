@@ -171,6 +171,7 @@ function normalizeLoadedGroup(rawGroup: THREE.Group): LoadedModel3D {
     group: wrapper,
     meshCount,
     triangleCount,
+    targetY: transform.targetY,
     cameraDistance: transform.cameraDistance,
     dispose,
   };

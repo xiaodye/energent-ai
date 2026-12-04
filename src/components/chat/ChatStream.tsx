@@ -10,7 +10,11 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { RawEvent } from '@/types/api';
-import { formatTokenCount, normalizeEvents } from '@/lib/event-normalizer';
+import {
+  filterCompactTimeline,
+  formatTokenCount,
+  normalizeEvents,
+} from '@/lib/event-normalizer';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -62,13 +66,7 @@ export function ChatStream({
   );
 
   const items = useMemo(
-    () =>
-      compactView
-        ? rawItems.filter(
-            (item) =>
-              item.kind !== 'tool_card' && item.kind !== 'thinking_card',
-          )
-        : rawItems,
+    () => filterCompactTimeline(rawItems, compactView),
     [compactView, rawItems],
   );
 

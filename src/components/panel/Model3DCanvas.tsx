@@ -7,9 +7,11 @@ import type { Model3DViewportProps } from '@/lib/model-3d';
 
 function CameraRig({
   distance,
+  targetY,
   resetSignal,
 }: {
   distance: number;
+  targetY: number;
   resetSignal: number;
 }) {
   const { camera } = useThree();
@@ -17,13 +19,13 @@ function CameraRig({
 
   useEffect(() => {
     const offset = distance * 0.65;
-    camera.position.set(offset, offset * 0.85, offset);
-    camera.lookAt(0, 1, 0);
+    camera.position.set(offset, targetY + offset * 0.65, offset);
+    camera.lookAt(0, targetY, 0);
     if (controlsRef.current) {
-      controlsRef.current.target.set(0, 1, 0);
+      controlsRef.current.target.set(0, targetY, 0);
       controlsRef.current.update();
     }
-  }, [camera, distance, resetSignal]);
+  }, [camera, distance, targetY, resetSignal]);
 
   return (
     <OrbitControls
@@ -69,9 +71,9 @@ export default function Model3DCanvas({
   resetSignal,
   darkMode,
 }: Model3DViewportProps) {
-  const bgColor = darkMode ? '#0f172a' : '#1e293b';
-  const gridMain = darkMode ? '#334155' : '#475569';
-  const gridSub = darkMode ? '#1e293b' : '#334155';
+  const bgColor = darkMode ? '#0f172a' : '#e2e8f0';
+  const gridMain = darkMode ? '#334155' : '#94a3b8';
+  const gridSub = darkMode ? '#1e293b' : '#cbd5e1';
 
   return (
     <Canvas
@@ -80,8 +82,8 @@ export default function Model3DCanvas({
       className="h-full w-full"
     >
       <color attach="background" args={[bgColor]} />
-      <ambientLight intensity={0.75} />
-      <hemisphereLight args={['#f8fafc', '#334155', 0.8]} />
+      <ambientLight intensity={darkMode ? 0.75 : 0.9} />
+      <hemisphereLight args={['#f8fafc', darkMode ? '#334155' : '#94a3b8', 0.85]} />
       <directionalLight position={[8, 12, 8]} intensity={1.2} />
       <directionalLight position={[-8, 6, -6]} intensity={0.55} />
 
@@ -94,7 +96,11 @@ export default function Model3DCanvas({
         </>
       )}
 
-      <CameraRig distance={model.cameraDistance} resetSignal={resetSignal} />
+      <CameraRig
+        distance={model.cameraDistance}
+        targetY={model.targetY}
+        resetSignal={resetSignal}
+      />
     </Canvas>
   );
 }

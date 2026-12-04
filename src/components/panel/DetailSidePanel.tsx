@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DetailTab } from '@/types/panel';
+import { isMarkdownFile } from '@/lib/file-utils';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
 import { MarkdownContent } from '@/components/chat/MarkdownContent';
@@ -31,7 +32,7 @@ function TabKindIcon({ kind }: { kind: DetailTab['kind'] }) {
   }
 }
 
-function RemoteTextPreview({ url }: { url: string }) {
+function RemoteTextPreview({ url, fileName }: { url: string; fileName: string }) {
   const [content, setContent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +69,14 @@ function RemoteTextPreview({ url }: { url: string }) {
       <div className="flex h-full items-center justify-center gap-2 text-xs text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin" />
         <span>正在加载文件内容...</span>
+      </div>
+    );
+  }
+
+  if (isMarkdownFile(fileName)) {
+    return (
+      <div className="h-full overflow-y-auto p-5">
+        <MarkdownContent content={content} />
       </div>
     );
   }
@@ -140,7 +149,7 @@ function TabBody({ tab, darkMode }: { tab: DetailTab; darkMode: boolean }) {
   }
 
   if (tab.kind === 'remote_text') {
-    return <RemoteTextPreview url={tab.url} />;
+    return <RemoteTextPreview url={tab.url} fileName={tab.title} />;
   }
 
   if (tab.kind === '3d') {
@@ -240,7 +249,7 @@ export function DetailSidePanel() {
             : ({ '--panel-w': `${panelWidth}px` } as CSSProperties)
         }
         className={cn(
-          'fixed inset-y-0 right-0 z-30 flex h-full w-full max-w-full shrink-0 flex-col border-l border-slate-200 bg-white shadow-2xl sm:w-[480px] lg:static lg:z-auto lg:w-[var(--panel-w)] lg:shadow-none dark:border-slate-800 dark:bg-slate-900',
+          'fixed inset-y-0 right-0 z-30 flex h-full w-full max-w-full shrink-0 flex-col border-l border-slate-200 bg-white shadow-2xl sm:w-[480px] lg:relative lg:z-auto lg:w-[var(--panel-w)] lg:shadow-none dark:border-slate-800 dark:bg-slate-900',
           panelMaximized &&
             'fixed inset-0 z-40 w-screen sm:w-screen lg:fixed lg:w-screen border-l-0',
         )}

@@ -5,7 +5,6 @@ const MIN_PANEL_WIDTH = 340;
 const MAX_PANEL_WIDTH = 960;
 const DEFAULT_PANEL_WIDTH = 520;
 const THEME_STORAGE_KEY = 'energent_theme';
-const COMPACT_STORAGE_KEY = 'energent_compact_view';
 
 function readStoredDarkMode(): boolean {
   try {
@@ -15,13 +14,9 @@ function readStoredDarkMode(): boolean {
   }
 }
 
-function readStoredCompactView(): boolean {
-  try {
-    const raw = window.localStorage.getItem(COMPACT_STORAGE_KEY);
-    return raw === null ? true : raw !== 'false';
-  } catch {
-    return true;
-  }
+function readInitialSidebarCollapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth > 0 && window.innerWidth < 1024;
 }
 
 function writeStorage(key: string, value: string): void {
@@ -70,18 +65,14 @@ const defaultState = {
 
 export const useWorkbenchStore = create<WorkbenchState>((set) => ({
   ...defaultState,
-  compactView: readStoredCompactView(),
+  sidebarCollapsed: readInitialSidebarCollapsed(),
   darkMode: readStoredDarkMode(),
   setActiveConversationId: (id) => set({ activeConversationId: id }),
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   toggleSidebar: () =>
     set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   toggleCompactView: () =>
-    set((state) => {
-      const next = !state.compactView;
-      writeStorage(COMPACT_STORAGE_KEY, String(next));
-      return { compactView: next };
-    }),
+    set((state) => ({ compactView: !state.compactView })),
   toggleDarkMode: () =>
     set((state) => {
       const next = !state.darkMode;

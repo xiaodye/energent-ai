@@ -15,6 +15,7 @@ import type { ConversationSummary } from '@/types/api';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/cn';
 
 export interface ConversationSidebarProps {
@@ -41,14 +42,7 @@ function SettingSwitchRow({
   onToggle: () => void;
 }) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      onClick={onToggle}
-      className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors hover:bg-slate-100 dark:hover:bg-slate-800"
-    >
+    <div className="flex w-full items-center justify-between gap-2.5 rounded-lg px-2.5 py-2 transition-colors hover:bg-slate-100 dark:hover:bg-slate-800">
       <div className="flex min-w-0 items-start gap-2">
         <span className="mt-0.5 text-slate-500 dark:text-slate-400">{icon}</span>
         <div className="min-w-0">
@@ -60,20 +54,12 @@ function SettingSwitchRow({
           </div>
         </div>
       </div>
-      <span
-        className={cn(
-          'relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors',
-          checked ? 'bg-blue-600' : 'bg-slate-300 dark:bg-slate-700',
-        )}
-      >
-        <span
-          className={cn(
-            'inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform',
-            checked ? 'translate-x-4.5' : 'translate-x-1',
-          )}
-        />
-      </span>
-    </button>
+      <Switch
+        checked={checked}
+        onCheckedChange={onToggle}
+        aria-label={label}
+      />
+    </div>
   );
 }
 

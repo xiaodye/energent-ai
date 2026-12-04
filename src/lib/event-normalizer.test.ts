@@ -226,6 +226,15 @@ describe('normalizeEvents', () => {
         message_id: 'm3',
       },
       {
+        type: 'tool_result',
+        action: 'mystery_action_v99_completed',
+        text: 'Unknown completed',
+        tool_use_id: 'call_unknown',
+        visualization: { type: 'text', text: 'Should also be ignored' },
+        timestamp: '2026-11-09T19:00:02Z',
+        message_id: 'm3b',
+      },
+      {
         type: 'context_usage',
         data: { total_context_tokens: 12000, max_context_tokens: 500000 },
         timestamp: '2026-11-09T19:00:03Z',

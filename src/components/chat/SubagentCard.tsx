@@ -13,7 +13,10 @@ import {
 } from 'lucide-react';
 import type { ToolExecutionStatus } from '@/types/timeline';
 import { fetchSubagentSteps } from '@/api/client';
-import { normalizeEvents } from '@/lib/event-normalizer';
+import {
+  filterCompactTimeline,
+  normalizeEvents,
+} from '@/lib/event-normalizer';
 import { buildSubagentResultTab } from '@/lib/file-utils';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
@@ -76,14 +79,10 @@ export const SubagentCard = memo(function SubagentCard({
     staleTime: Infinity,
   });
 
-  const normalizedSteps = useMemo(() => {
-    const steps = normalizeEvents(stepsQuery.data ?? []).items;
-    return compactView
-      ? steps.filter(
-          (step) => step.kind !== 'tool_card' && step.kind !== 'thinking_card',
-        )
-      : steps;
-  }, [stepsQuery.data, compactView]);
+  const normalizedSteps = useMemo(
+    () => filterCompactTimeline(normalizeEvents(stepsQuery.data ?? []).items, compactView),
+    [stepsQuery.data, compactView],
+  );
 
   const dotColor =
     status === 'completed'
