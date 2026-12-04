@@ -5,7 +5,6 @@ export type DetailTab =
       title: string;
       badge: string;
       url: string;
-      originalPath?: string;
     }
   | {
       id: string;
@@ -13,7 +12,6 @@ export type DetailTab =
       title: string;
       badge: string;
       url: string;
-      originalPath?: string;
     }
   | {
       id: string;
@@ -30,7 +28,6 @@ export type DetailTab =
       title: string;
       badge: string;
       url: string;
-      originalPath?: string;
     }
   | {
       id: string;
@@ -38,6 +35,5 @@ export type DetailTab =
       title: string;
       badge: string;
       url: string;
-      originalPath?: string;
       extension: string;
     };

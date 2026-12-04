@@ -1,6 +1,5 @@
 import type { ComponentType } from 'react';
 import type * as THREE from 'three';
-import { getFileExtension } from '@/lib/file-utils';
 
 export type Model3DFormat = 'step' | '3mf' | 'glb' | 'stl' | 'obj';
 
@@ -12,6 +11,7 @@ export interface Bounds3D {
 export interface NormalizedModelTransform {
   scale: number;
   offset: [number, number, number];
+  targetY: number;
   cameraDistance: number;
 }
 
@@ -19,6 +19,7 @@ export interface LoadedModel3D {
   group: THREE.Group;
   meshCount: number;
   triangleCount: number;
+  targetY: number;
   cameraDistance: number;
   dispose: () => void;
 }
@@ -40,7 +41,10 @@ export interface Model3DViewportProps {
 export type Model3DViewportComponent = ComponentType<Model3DViewportProps>;
 
 export function detectModel3DFormat(fileName: string): Model3DFormat | null {
-  const ext = getFileExtension(fileName);
+  const clean = fileName.split('?')[0] ?? fileName;
+  const parts = clean.toLowerCase().split('.');
+  const ext = parts.length > 1 ? (parts[parts.length - 1] ?? '') : '';
+
   switch (ext) {
     case 'step':
     case 'stp':
@@ -72,6 +76,7 @@ export function computeNormalizedTransform(
     return {
       scale: 1,
       offset: [0, 0, 0],
+      targetY: 0,
       cameraDistance: targetExtent * 1.6,
     };
   }
@@ -80,10 +85,12 @@ export function computeNormalizedTransform(
   const centerX = (bounds.min[0] + bounds.max[0]) / 2;
   const centerZ = (bounds.min[2] + bounds.max[2]) / 2;
   const minY = bounds.min[1];
+  const scaledHeight = sizeY * scale;
 
   return {
     scale,
     offset: [-centerX * scale, -minY * scale, -centerZ * scale],
+    targetY: scaledHeight / 2,
     cameraDistance: targetExtent * 1.7,
   };
 }

@@ -13,7 +13,10 @@ import {
 } from 'lucide-react';
 import type { ToolExecutionStatus } from '@/types/timeline';
 import { fetchSubagentSteps } from '@/api/client';
-import { normalizeEvents } from '@/lib/event-normalizer';
+import {
+  filterCompactTimeline,
+  normalizeEvents,
+} from '@/lib/event-normalizer';
 import { buildSubagentResultTab } from '@/lib/file-utils';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
@@ -67,6 +70,7 @@ export const SubagentCard = memo(function SubagentCard({
 }: SubagentCardProps) {
   const [open, setOpen] = useState(false);
   const openTab = useWorkbenchStore((state) => state.openTab);
+  const compactView = useWorkbenchStore((state) => state.compactView);
 
   const stepsQuery = useQuery({
     queryKey: ['subagent-steps', conversationId, callId],
@@ -76,8 +80,8 @@ export const SubagentCard = memo(function SubagentCard({
   });
 
   const normalizedSteps = useMemo(
-    () => normalizeEvents(stepsQuery.data ?? []).items,
-    [stepsQuery.data],
+    () => filterCompactTimeline(normalizeEvents(stepsQuery.data ?? []).items, compactView),
+    [stepsQuery.data, compactView],
   );
 
   const dotColor =

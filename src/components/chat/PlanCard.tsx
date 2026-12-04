@@ -88,6 +88,26 @@ export const PlanCard = memo(function PlanCard({
                   >
                     {step.content}
                   </span>
+                  {step.priority && (
+                    <span
+                      className={cn(
+                        'shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium',
+                        step.priority === 'high'
+                          ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400'
+                          : step.priority === 'medium'
+                            ? 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            : 'bg-slate-50 text-slate-400 dark:bg-slate-900 dark:text-slate-500',
+                      )}
+                    >
+                      {step.priority === 'high'
+                        ? '高'
+                        : step.priority === 'medium'
+                          ? '中'
+                          : step.priority === 'low'
+                            ? '低'
+                            : step.priority}
+                    </span>
+                  )}
                   <span className="shrink-0 font-mono text-[11px] text-slate-400 dark:text-slate-500">
                     {idx + 1}
                   </span>

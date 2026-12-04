@@ -125,6 +125,10 @@ describe('Output Files, Tool/Thinking Cards & Multi-Tab Detail Panel (Ticket 03)
     // Right panel starts closed
     expect(screen.queryByRole('complementary', { name: '详情预览面板' })).not.toBeInTheDocument();
 
+    // Turn off compact view via settings to inspect thinking and tool call cards
+    await user.click(screen.getByRole('button', { name: '设置' }));
+    await user.click(screen.getByRole('switch', { name: /紧凑视图/ }));
+
     // Thinking card toggles open
     const thinkingBtn = await screen.findByRole('button', { name: /思考过程/ });
     expect(screen.queryByText(/verify dimensions in millimetres/)).not.toBeInTheDocument();

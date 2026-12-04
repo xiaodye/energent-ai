@@ -4,10 +4,34 @@ import type { DetailTab } from '@/types/panel';
 const MIN_PANEL_WIDTH = 340;
 const MAX_PANEL_WIDTH = 960;
 const DEFAULT_PANEL_WIDTH = 520;
+const THEME_STORAGE_KEY = 'energent_theme';
+
+function readStoredDarkMode(): boolean {
+  try {
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+  } catch {
+    return false;
+  }
+}
+
+function readInitialSidebarCollapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth > 0 && window.innerWidth < 1024;
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+}
 
 interface WorkbenchState {
   activeConversationId: string | null;
   sidebarCollapsed: boolean;
+  compactView: boolean;
+  darkMode: boolean;
   tabs: DetailTab[];
   activeTabId: string | null;
   panelOpen: boolean;
@@ -16,6 +40,8 @@ interface WorkbenchState {
   setActiveConversationId: (id: string | null) => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
   toggleSidebar: () => void;
+  toggleCompactView: () => void;
+  toggleDarkMode: () => void;
   openTab: (tab: DetailTab) => void;
   closeTab: (id: string) => void;
   setActiveTab: (id: string) => void;
@@ -25,9 +51,11 @@ interface WorkbenchState {
   reset: () => void;
 }
 
-const initialState = {
+const defaultState = {
   activeConversationId: null as string | null,
   sidebarCollapsed: false,
+  compactView: true,
+  darkMode: false,
   tabs: [] as DetailTab[],
   activeTabId: null as string | null,
   panelOpen: false,
@@ -36,11 +64,21 @@ const initialState = {
 };
 
 export const useWorkbenchStore = create<WorkbenchState>((set) => ({
-  ...initialState,
+  ...defaultState,
+  sidebarCollapsed: readInitialSidebarCollapsed(),
+  darkMode: readStoredDarkMode(),
   setActiveConversationId: (id) => set({ activeConversationId: id }),
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
   toggleSidebar: () =>
     set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+  toggleCompactView: () =>
+    set((state) => ({ compactView: !state.compactView })),
+  toggleDarkMode: () =>
+    set((state) => {
+      const next = !state.darkMode;
+      writeStorage(THEME_STORAGE_KEY, next ? 'dark' : 'light');
+      return { darkMode: next };
+    }),
   openTab: (tab) =>
     set((state) => {
       const existing = state.tabs.find((item) => item.id === tab.id);
@@ -87,5 +125,5 @@ export const useWorkbenchStore = create<WorkbenchState>((set) => ({
     set({
       panelWidth: Math.min(MAX_PANEL_WIDTH, Math.max(MIN_PANEL_WIDTH, width)),
     }),
-  reset: () => set({ ...initialState }),
+  reset: () => set({ ...defaultState }),
 }));

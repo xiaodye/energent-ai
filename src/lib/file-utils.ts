@@ -1,21 +1,14 @@
 import type { EventVisualization } from '@/types/api';
 import type { DetailTab } from '@/types/panel';
 import type { OutputFileItem } from '@/types/timeline';
+import { detectModel3DFormat } from '@/lib/model-3d';
 
 export type PreviewFileCategory = 'image' | '3d' | 'text' | 'archive' | 'other';
 
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg']);
-const MODEL_3D_EXTENSIONS = new Set([
-  'step',
-  'stp',
-  '3mf',
-  'glb',
-  'gltf',
-  'stl',
-  'obj',
-]);
 const TEXT_EXTENSIONS = new Set([
   'md',
+  'markdown',
   'txt',
   'csv',
   'json',
@@ -35,10 +28,15 @@ export function getFileExtension(fileName: string): string {
   return parts.length > 1 ? (parts[parts.length - 1] ?? '') : '';
 }
 
+export function isMarkdownFile(fileName: string): boolean {
+  const ext = getFileExtension(fileName);
+  return ext === 'md' || ext === 'markdown';
+}
+
 export function classifyFileCategory(fileName: string): PreviewFileCategory {
+  if (detectModel3DFormat(fileName)) return '3d';
   const ext = getFileExtension(fileName);
   if (IMAGE_EXTENSIONS.has(ext)) return 'image';
-  if (MODEL_3D_EXTENSIONS.has(ext)) return '3d';
   if (TEXT_EXTENSIONS.has(ext)) return 'text';
   if (ARCHIVE_EXTENSIONS.has(ext)) return 'archive';
   return 'other';
@@ -56,18 +54,17 @@ export function buildFileDetailTab(file: OutputFileItem): DetailTab {
       title: file.fileName,
       badge: '图片',
       url: file.url,
-      originalPath: file.originalPath,
     };
   }
 
   if (category === '3d') {
+    const format = detectModel3DFormat(file.fileName);
     return {
       id,
       kind: '3d',
       title: file.fileName,
-      badge: ext === 'step' || ext === 'stp' ? '3D CAD' : '3D 模型',
+      badge: format === 'step' ? '3D CAD' : '3D 模型',
       url: file.url,
-      originalPath: file.originalPath,
     };
   }
 
@@ -76,9 +73,8 @@ export function buildFileDetailTab(file: OutputFileItem): DetailTab {
       id,
       kind: 'remote_text',
       title: file.fileName,
-      badge: '文本',
+      badge: isMarkdownFile(file.fileName) ? 'Markdown' : '文本',
       url: file.url,
-      originalPath: file.originalPath,
     };
   }
 
@@ -88,7 +84,6 @@ export function buildFileDetailTab(file: OutputFileItem): DetailTab {
     title: file.fileName,
     badge: '预览',
     url: file.url,
-    originalPath: file.originalPath,
     extension: ext ? ext.toUpperCase() : 'FILE',
   };
 }

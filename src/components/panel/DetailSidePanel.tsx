@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   AlertCircle,
   Box,
@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { DetailTab } from '@/types/panel';
+import { isMarkdownFile } from '@/lib/file-utils';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
 import { MarkdownContent } from '@/components/chat/MarkdownContent';
@@ -31,7 +32,7 @@ function TabKindIcon({ kind }: { kind: DetailTab['kind'] }) {
   }
 }
 
-function RemoteTextPreview({ url }: { url: string }) {
+function RemoteTextPreview({ url, fileName }: { url: string; fileName: string }) {
   const [content, setContent] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,6 +73,14 @@ function RemoteTextPreview({ url }: { url: string }) {
     );
   }
 
+  if (isMarkdownFile(fileName)) {
+    return (
+      <div className="h-full overflow-y-auto p-5">
+        <MarkdownContent content={content} />
+      </div>
+    );
+  }
+
   return (
     <pre className="h-full overflow-auto p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-800 dark:text-slate-200">
       {content}
@@ -79,7 +88,7 @@ function RemoteTextPreview({ url }: { url: string }) {
   );
 }
 
-function TabBody({ tab }: { tab: DetailTab }) {
+function TabBody({ tab, darkMode }: { tab: DetailTab; darkMode: boolean }) {
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -140,11 +149,13 @@ function TabBody({ tab }: { tab: DetailTab }) {
   }
 
   if (tab.kind === 'remote_text') {
-    return <RemoteTextPreview url={tab.url} />;
+    return <RemoteTextPreview url={tab.url} fileName={tab.title} />;
   }
 
   if (tab.kind === '3d') {
-    return <Model3DViewer url={tab.url} fileName={tab.title} />;
+    return (
+      <Model3DViewer url={tab.url} fileName={tab.title} darkMode={darkMode} />
+    );
   }
 
   return (
@@ -180,6 +191,7 @@ export function DetailSidePanel() {
   const panelOpen = useWorkbenchStore((state) => state.panelOpen);
   const panelWidth = useWorkbenchStore((state) => state.panelWidth);
   const panelMaximized = useWorkbenchStore((state) => state.panelMaximized);
+  const darkMode = useWorkbenchStore((state) => state.darkMode);
   const setActiveTab = useWorkbenchStore((state) => state.setActiveTab);
   const closeTab = useWorkbenchStore((state) => state.closeTab);
   const closePanel = useWorkbenchStore((state) => state.closePanel);
@@ -221,14 +233,27 @@ export function DetailSidePanel() {
   const downloadableUrl = 'url' in activeTab ? activeTab.url : null;
 
   return (
-    <aside
-      aria-label="详情预览面板"
-      style={panelMaximized ? undefined : { width: `${panelWidth}px` }}
-      className={cn(
-        'relative flex h-full shrink-0 flex-col border-l border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900',
-        panelMaximized && 'fixed inset-0 z-40 w-screen border-l-0',
+    <>
+      {!panelMaximized && (
+        <div
+          aria-hidden="true"
+          onClick={closePanel}
+          className="fixed inset-0 z-20 bg-slate-950/40 backdrop-blur-[1px] lg:hidden"
+        />
       )}
-    >
+      <aside
+        aria-label="详情预览面板"
+        style={
+          panelMaximized
+            ? undefined
+            : ({ '--panel-w': `${panelWidth}px` } as CSSProperties)
+        }
+        className={cn(
+          'fixed inset-y-0 right-0 z-30 flex h-full w-full max-w-full shrink-0 flex-col border-l border-slate-200 bg-white shadow-2xl sm:w-[480px] lg:relative lg:z-auto lg:w-[var(--panel-w)] lg:shadow-none dark:border-slate-800 dark:bg-slate-900',
+          panelMaximized &&
+            'fixed inset-0 z-40 w-screen sm:w-screen lg:fixed lg:w-screen border-l-0',
+        )}
+      >
       {!panelMaximized && (
         <div
           role="separator"
@@ -336,8 +361,9 @@ export function DetailSidePanel() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden">
-        <TabBody tab={activeTab} />
+        <TabBody tab={activeTab} darkMode={darkMode} />
       </div>
     </aside>
+    </>
   );
 }

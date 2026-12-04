@@ -150,7 +150,10 @@ describe('Subagent Lazy Steps & Cursor Pagination (Ticket 04)', () => {
     expect(subagentTrigger).toHaveTextContent('完成');
     expect(subagentFetchCount).toBe(0);
 
-    // First expand fetches steps
+    // First expand fetches steps; turn off compact view to verify nested tool call too
+    await user.click(screen.getByRole('button', { name: '设置' }));
+    await user.click(screen.getByRole('switch', { name: /紧凑视图/ }));
+
     await user.click(subagentTrigger);
     expect(
       await screen.findByText('Inspecting workspace before creating CAD part.'),

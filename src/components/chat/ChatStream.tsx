@@ -10,7 +10,12 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import type { RawEvent } from '@/types/api';
-import { formatTokenCount, normalizeEvents } from '@/lib/event-normalizer';
+import {
+  filterCompactTimeline,
+  formatTokenCount,
+  normalizeEvents,
+} from '@/lib/event-normalizer';
+import { useWorkbenchStore } from '@/store/workbench-store';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { UserMessageCard } from './UserMessageCard';
@@ -53,9 +58,16 @@ export function ChatStream({
   const topSentinelRef = useRef<HTMLDivElement | null>(null);
   const prevScrollHeightRef = useRef<number | null>(null);
 
-  const { items, latestContextUsage } = useMemo(
+  const compactView = useWorkbenchStore((state) => state.compactView);
+
+  const { items: rawItems, latestContextUsage } = useMemo(
     () => normalizeEvents(events),
     [events],
+  );
+
+  const items = useMemo(
+    () => filterCompactTimeline(rawItems, compactView),
+    [compactView, rawItems],
   );
 
   // Preserve visual scroll position when older history prepends above the viewport

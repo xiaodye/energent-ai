@@ -27,6 +27,7 @@ describe('model-3d helpers', () => {
     expect(transform.offset[0]).toBeCloseTo(-2, 5);
     expect(transform.offset[1]).toBeCloseTo(0, 5);
     expect(transform.offset[2]).toBeCloseTo(-2, 5);
+    expect(transform.targetY).toBeCloseTo(2, 5);
     expect(transform.cameraDistance).toBeGreaterThan(4);
   });
 

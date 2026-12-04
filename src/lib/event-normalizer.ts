@@ -81,19 +81,6 @@ function isTextVisualization(
   return isRecord(viz) && viz.type === 'text' && typeof viz.text === 'string';
 }
 
-function isKnownVisualization(
-  viz: EventVisualization | null | undefined,
-): boolean {
-  if (!isRecord(viz) || typeof viz.type !== 'string') return false;
-  return (
-    viz.type === 'text' ||
-    viz.type === 'plan' ||
-    viz.type === 'question' ||
-    viz.type === 'file' ||
-    viz.type === 'command'
-  );
-}
-
 export function extractFileName(originalPath: string, url: string): string {
   const fromPath = originalPath.split('/').filter(Boolean).pop();
   if (fromPath) return fromPath;
@@ -170,6 +157,78 @@ function pushFileToTimeline(
   });
 }
 
+function appendStructuredCard(
+  items: TimelineItem[],
+  params: {
+    id: string;
+    toolUseId: string;
+    status: ToolExecutionStatus;
+    timestamp: string;
+    description: string;
+    visualization: EventVisualization | null | undefined;
+    answersByToolUseId: Map<string, Record<number, string>>;
+  },
+): boolean {
+  const {
+    id,
+    toolUseId,
+    status,
+    timestamp,
+    description,
+    visualization,
+    answersByToolUseId,
+  } = params;
+
+  if (isQuestionVisualization(visualization)) {
+    items.push({
+      kind: 'question_card',
+      id,
+      toolUseId,
+      status,
+      questions: visualization.questions,
+      answers: answersByToolUseId.get(toolUseId) ?? {},
+      timestamp,
+    });
+    return true;
+  }
+
+  if (isPlanVisualization(visualization)) {
+    const steps = visualization.plan;
+    const allCompleted =
+      visualization.all_completed ??
+      (steps.length > 0 && steps.every((s) => s.status === 'completed'));
+    items.push({
+      kind: 'plan_card',
+      id,
+      toolUseId,
+      steps,
+      allCompleted,
+      timestamp,
+    });
+    return true;
+  }
+
+  if (isFileVisualization(visualization)) {
+    const { original_path: originalPath, url } = visualization;
+    pushFileToTimeline(
+      items,
+      {
+        toolUseId,
+        description,
+        originalPath,
+        fileName: extractFileName(originalPath, url),
+        url,
+        status,
+        timestamp,
+      },
+      id,
+    );
+    return true;
+  }
+
+  return false;
+}
+
 export function normalizeEvents(events: RawEvent[]): NormalizedTimeline {
   const resultByToolUseId = new Map<string, RawEvent>();
   const answersByToolUseId = new Map<string, Record<number, string>>();
@@ -240,36 +299,16 @@ export function normalizeEvents(events: RawEvent[]): NormalizedTimeline {
       const status = deriveToolStatus(pairedResult);
       const timestamp = event.timestamp;
 
-      if (action === 'question') {
-        if (isQuestionVisualization(pairedResult?.visualization)) {
-          items.push({
-            kind: 'question_card',
-            id: itemId,
-            toolUseId,
-            status,
-            questions: pairedResult.visualization.questions,
-            answers: answersByToolUseId.get(toolUseId) ?? {},
-            timestamp,
-          });
-        }
-        return;
-      }
-
-      if (action === 'todo') {
-        if (isPlanVisualization(pairedResult?.visualization)) {
-          const steps = pairedResult.visualization.plan;
-          const allCompleted =
-            pairedResult.visualization.all_completed ??
-            (steps.length > 0 && steps.every((s) => s.status === 'completed'));
-          items.push({
-            kind: 'plan_card',
-            id: itemId,
-            toolUseId,
-            steps,
-            allCompleted,
-            timestamp,
-          });
-        }
+      if (action === 'question' || action === 'todo' || action === 'present') {
+        appendStructuredCard(items, {
+          id: itemId,
+          toolUseId,
+          status,
+          timestamp,
+          description: event.text?.trim() ?? '',
+          visualization: pairedResult?.visualization,
+          answersByToolUseId,
+        });
         return;
       }
 
@@ -289,34 +328,14 @@ export function normalizeEvents(events: RawEvent[]): NormalizedTimeline {
         return;
       }
 
-      if (action === 'present') {
-        if (isFileVisualization(pairedResult?.visualization)) {
-          const { original_path: originalPath, url } = pairedResult.visualization;
-          pushFileToTimeline(
-            items,
-            {
-              toolUseId,
-              description: event.text?.trim() ?? '',
-              originalPath,
-              fileName: extractFileName(originalPath, url),
-              url,
-              status,
-              timestamp,
-            },
-            itemId,
-          );
-        }
-        return;
-      }
-
       const knownLabel = KNOWN_TOOL_LABELS[action];
-      if (knownLabel || isKnownVisualization(pairedResult?.visualization)) {
+      if (knownLabel) {
         items.push({
           kind: 'tool_card',
           id: itemId,
           toolUseId,
           action,
-          label: knownLabel ?? action,
+          label: knownLabel,
           summary: event.text?.trim() ?? action,
           status,
           visualization: pairedResult?.visualization ?? null,
@@ -330,47 +349,15 @@ export function normalizeEvents(events: RawEvent[]): NormalizedTimeline {
       if (event.tool_use_id && consumedToolUseIds.has(event.tool_use_id)) {
         return;
       }
-      const toolUseId = event.tool_use_id ?? itemId;
-      const status = deriveToolStatus(event);
-      if (isQuestionVisualization(event.visualization)) {
-        items.push({
-          kind: 'question_card',
-          id: itemId,
-          toolUseId,
-          status,
-          questions: event.visualization.questions,
-          answers: answersByToolUseId.get(toolUseId) ?? {},
-          timestamp: event.timestamp,
-        });
-      } else if (isPlanVisualization(event.visualization)) {
-        const steps = event.visualization.plan;
-        const allCompleted =
-          event.visualization.all_completed ??
-          (steps.length > 0 && steps.every((s) => s.status === 'completed'));
-        items.push({
-          kind: 'plan_card',
-          id: itemId,
-          toolUseId,
-          steps,
-          allCompleted,
-          timestamp: event.timestamp,
-        });
-      } else if (isFileVisualization(event.visualization)) {
-        const { original_path: originalPath, url } = event.visualization;
-        pushFileToTimeline(
-          items,
-          {
-            toolUseId,
-            description: event.text?.trim() ?? '',
-            originalPath,
-            fileName: extractFileName(originalPath, url),
-            url,
-            status,
-            timestamp: event.timestamp,
-          },
-          itemId,
-        );
-      }
+      appendStructuredCard(items, {
+        id: itemId,
+        toolUseId: event.tool_use_id ?? itemId,
+        status: deriveToolStatus(event),
+        timestamp: event.timestamp,
+        description: event.text?.trim() ?? '',
+        visualization: event.visualization,
+        answersByToolUseId,
+      });
     }
   });
 
@@ -378,6 +365,16 @@ export function normalizeEvents(events: RawEvent[]): NormalizedTimeline {
     items,
     latestContextUsage,
   };
+}
+
+export function filterCompactTimeline(
+  items: TimelineItem[],
+  compactView: boolean,
+): TimelineItem[] {
+  if (!compactView) return items;
+  return items.filter(
+    (item) => item.kind !== 'tool_card' && item.kind !== 'thinking_card',
+  );
 }
 
 export function formatTokenCount(count: number): string {
