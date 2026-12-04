@@ -88,3 +88,33 @@ From a frontend perspective, AI agent products differ from traditional CRUD apps
 - **Main-Thread Protection**: Offload OpenCASCADE `.step` tessellation to `public/occt-step-worker.js`, isolate panel resize and settings state in Zustand, memoize timeline cards, and explicitly dispose Three.js geometries and materials on tab close/switch.
 - **Resilience by Construction**: Enforce strict TypeScript + pure defensive event normalization at the data boundary, wrap WebGL rendering in a dedicated `ErrorBoundary`, and gate every PR via GitHub Actions CI (`typecheck`, `lint`, `test`, `build`).
 
+---
+
+## Product Expansion Ideas
+
+Given Energent.ai's focus on long-running, multi-subagent engineering and CAD workflows (such as parametric parts, LEGO assemblies, and robotic mechanisms), the highest-leverage next-stage product capabilities fall into four directions:
+
+### 1. Spatial Bidirectional Loop Between 3D Viewport & Agent *(Strongest Moat)*
+- **3D Pin-to-Prompt**: Let users click any part/face directly inside the 3D viewport to place a spatial pin, automatically injecting part ID, local coordinates, and bounding dimensions into the prompt (e.g., *"change this fillet to R5"* or *"increase wall thickness to 3 mm"*).
+- **Engineering Inspection Tools**: Extend the viewer with an interactive **part tree** (hide/show/isolate sub-parts), **point-to-point measurement**, **cross-section planes** for inspecting hollow enclosures, and **geometry diff** (overlaying v1 vs. v2 with color-coded deltas).
+- **BOM ↔ 3D Cross-Highlighting**: Link generated `BOM.csv` tables with the 3D canvas so selecting a BOM row highlights and focuses the corresponding assembly part.
+
+### 2. Human-in-the-Loop Steerability & Time Travel
+- **Checkpoint & Branch**: Allow users to revisit any historical clarification question card or plan milestone (e.g., switching `Solid cube` → `Open-top box`) and fork a new run branch from that checkpoint without restarting from scratch.
+- **Steerable Plans & Mid-Run Intervention**: Enable users to adjust planned steps or verification depth (`quick` / `measured` / `reviewed`) before expensive subagents launch, or pause and inject constraints mid-run when a subagent drifts.
+
+### 3. Long-Run Observability & Navigation
+- **Milestone Outline & Run Minimap**: Add a compact structural outline alongside long histories (such as the robotic dog run) indexing *User Prompt → Clarification Decisions → Plan Milestones → Subagents (duration & PASS/FAIL) → Deliverables* for instant jump-to navigation.
+- **Per-Stage Token & Latency Breakdown**: Expand the top-bar `context_usage` badge into a breakdown of token cost and execution time per subagent to surface bottlenecks and retry loops.
+- **Deliverables Hub**: Aggregate all output files scattered across long runs (`.step`, `.3mf`, renders, `VERIFICATION.md`, `.zip`) into a unified filterable drawer with one-click bundle download.
+
+### 4. Team Collaboration & Reusable Engineering Workflows
+- **Camera-Anchored Review Comments on Shared Runs**: Let reviewers leave comments pinned to a specific verification check, BOM row, or saved 3D camera viewpoint on `/shared/:id` links, then trigger the agent to address all review comments in v2.
+- **Parameterized Workflow Templates**: Turn any successful end-to-end run (*CAD Build → Quick Check → Isometric Render → Package*) into a reusable parameterized template for repeatable engineering deliverables.
+
+### Recommended Priority (by ROI)
+1. **Milestone Outline + Deliverables Hub** *(pure frontend, immediate UX win on long conversations)*.
+2. **3D Part Tree + Measurement + Pin-to-Prompt** *(transforms a read-only viewer into an interactive AI CAD workbench)*.
+3. **Checkpoint & Branch** *(requires backend support, highest retention impact for long-running engineering tasks)*.
+
+
