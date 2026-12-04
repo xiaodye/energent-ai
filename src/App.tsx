@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { fetchConversationMessages, fetchConversations } from '@/api/client';
 import { useWorkbenchStore } from '@/store/workbench-store';
 import { ConversationSidebar } from '@/components/sidebar/ConversationSidebar';
@@ -33,12 +33,49 @@ export function App() {
   const activeConversation =
     conversations.find((item) => item.id === activeConversationId) ?? null;
 
-  const messagesQuery = useQuery({
+  const messagesQuery = useInfiniteQuery({
     queryKey: ['conversation-messages', activeConversationId],
-    queryFn: ({ signal }) =>
-      fetchConversationMessages(activeConversationId!, { limit: 100, signal }),
+    initialPageParam: null as string | null,
+    queryFn: ({ pageParam, signal }) =>
+      fetchConversationMessages(activeConversationId!, {
+        limit: 100,
+        cursor: pageParam,
+        signal,
+      }),
+    getNextPageParam: (lastPage) =>
+      lastPage.has_more && lastPage.next_cursor
+        ? lastPage.next_cursor
+        : undefined,
     enabled: Boolean(activeConversationId),
   });
+
+  // Reverse pages because page 0 is the newest slice and next_cursor paginates backward into older history
+  const chronologicalEvents = useMemo(() => {
+    const pages = messagesQuery.data?.pages ?? [];
+    return [...pages].reverse().flatMap((page) => page.events);
+  }, [messagesQuery.data?.pages]);
+
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = messagesQuery;
+
+  const handleLoadOlder = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage();
+    }
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  // If a pagination window returned 0 visible events but more older history exists, keep advancing automatically
+  const lastFetchedPage =
+    messagesQuery.data?.pages[messagesQuery.data.pages.length - 1];
+  useEffect(() => {
+    if (
+      lastFetchedPage &&
+      lastFetchedPage.events.length === 0 &&
+      hasNextPage &&
+      !isFetchingNextPage
+    ) {
+      void fetchNextPage();
+    }
+  }, [lastFetchedPage, hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -57,18 +94,22 @@ export function App() {
       )}
 
       <ChatStream
+        conversationId={activeConversationId}
         title={activeConversation?.title ?? null}
-        events={messagesQuery.data?.events ?? []}
+        events={chronologicalEvents}
         isLoading={
           conversationsQuery.isLoading ||
           (Boolean(activeConversationId) && messagesQuery.isLoading)
         }
         isError={messagesQuery.isError}
+        hasMoreOlder={Boolean(hasNextPage)}
+        isFetchingOlder={isFetchingNextPage}
         sidebarCollapsed={sidebarCollapsed}
         onExpandSidebar={toggleSidebar}
         onRetry={() => {
           void messagesQuery.refetch();
         }}
+        onLoadOlder={handleLoadOlder}
       />
 
       <DetailSidePanel />
