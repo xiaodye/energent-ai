@@ -67,6 +67,7 @@ export const SubagentCard = memo(function SubagentCard({
 }: SubagentCardProps) {
   const [open, setOpen] = useState(false);
   const openTab = useWorkbenchStore((state) => state.openTab);
+  const compactView = useWorkbenchStore((state) => state.compactView);
 
   const stepsQuery = useQuery({
     queryKey: ['subagent-steps', conversationId, callId],
@@ -75,10 +76,14 @@ export const SubagentCard = memo(function SubagentCard({
     staleTime: Infinity,
   });
 
-  const normalizedSteps = useMemo(
-    () => normalizeEvents(stepsQuery.data ?? []).items,
-    [stepsQuery.data],
-  );
+  const normalizedSteps = useMemo(() => {
+    const steps = normalizeEvents(stepsQuery.data ?? []).items;
+    return compactView
+      ? steps.filter(
+          (step) => step.kind !== 'tool_card' && step.kind !== 'thinking_card',
+        )
+      : steps;
+  }, [stepsQuery.data, compactView]);
 
   const dotColor =
     status === 'completed'

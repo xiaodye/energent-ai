@@ -11,10 +11,28 @@ export function App() {
     (state) => state.activeConversationId,
   );
   const sidebarCollapsed = useWorkbenchStore((state) => state.sidebarCollapsed);
+  const darkMode = useWorkbenchStore((state) => state.darkMode);
   const setActiveConversationId = useWorkbenchStore(
     (state) => state.setActiveConversationId,
   );
+  const setSidebarCollapsed = useWorkbenchStore(
+    (state) => state.setSidebarCollapsed,
+  );
   const toggleSidebar = useWorkbenchStore((state) => state.toggleSidebar);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+  }, [darkMode]);
+
+  const handleSelectConversation = useCallback(
+    (id: string) => {
+      setActiveConversationId(id);
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setSidebarCollapsed(true);
+      }
+    },
+    [setActiveConversationId, setSidebarCollapsed],
+  );
 
   const conversationsQuery = useQuery({
     queryKey: ['conversations'],
@@ -85,7 +103,7 @@ export function App() {
           activeConversationId={activeConversationId}
           isLoading={conversationsQuery.isLoading}
           isError={conversationsQuery.isError}
-          onSelect={setActiveConversationId}
+          onSelect={handleSelectConversation}
           onRetry={() => {
             void conversationsQuery.refetch();
           }}
