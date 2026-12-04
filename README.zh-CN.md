@@ -26,7 +26,7 @@
 ## 环境要求
 
 - **Node.js** >= 20（已在 Node 22 / 24 验证）
-- **npm** >= 10
+- **pnpm** >= 10（已在 `package.json` 的 `packageManager` 中声明）
 - **本地 `3000` 端口可用**（官方 MSW 模拟后端的远端接口仅放行 `http://localhost:3000` 跨域来源）。
 
 ---
@@ -35,10 +35,10 @@
 
 ```bash
 # 1. 安装依赖（postinstall 会自动将 occt-import-js 的 WASM 资源同步到 public/occt/）
-npm install
+pnpm install
 
 # 2. 在 http://localhost:3000 启动开发服务器
-npm run dev
+pnpm dev
 ```
 
 启动后打开浏览器访问 `http://localhost:3000`，待控制台输出 `Energent mock backend is ready now.` 后会自动加载全部任务对话。
@@ -47,16 +47,16 @@ npm run dev
 
 ## 常用命令说明
 
-| 命令                 | 说明                                                                          |
-| -------------------- | ----------------------------------------------------------------------------- |
-| `npm run dev`        | 自动同步 OCCT WASM 资源（`predev`）并固定在 `3000` 端口启动 Vite 开发服务器。 |
-| `npm run test`       | 运行全量 Vitest 单元测试与 MSW 集成测试（单次执行 `vitest run`）。            |
-| `npm run test:watch` | 以监听模式运行 Vitest，适用于本地 TDD 开发。                                  |
-| `npm run typecheck`  | 执行严格 TypeScript 全量类型检查（`tsc -b --noEmit`）。                       |
-| `npm run lint`       | 对所有 TypeScript / TSX 源码执行 ESLint 检查。                                |
-| `npm run build`      | 同步 OCCT WASM 资源、执行 TypeScript 工程校验并打包生产产物至 `dist/`。       |
-| `npm run preview`    | 在 `3000` 端口本地预览 `dist/` 生产构建产物。                                 |
-| `npm run copy:occt`  | 手动将 `occt-import-js.js` 和 `occt-import-js.wasm` 复制到 `public/occt/`。   |
+| 命令              | 说明                                                                          |
+| ----------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev`        | 自动同步 OCCT WASM 资源（`predev`）并固定在 `3000` 端口启动 Vite 开发服务器。 |
+| `pnpm test`       | 运行全量 Vitest 单元测试与 MSW 集成测试（单次执行 `vitest run`）。            |
+| `pnpm test:watch` | 以监听模式运行 Vitest，适用于本地 TDD 开发。                                  |
+| `pnpm typecheck`  | 执行严格 TypeScript 全量类型检查（`tsc -b --noEmit`）。                       |
+| `pnpm lint`       | 对所有 TypeScript / TSX 源码执行 ESLint 检查。                                |
+| `pnpm build`      | 同步 OCCT WASM 资源、执行 TypeScript 工程校验并打包生产产物至 `dist/`。       |
+| `pnpm preview`    | 在 `3000` 端口本地预览 `dist/` 生产构建产物。                                 |
+| `pnpm copy:occt`  | 手动将 `occt-import-js.js` 和 `occt-import-js.wasm` 复制到 `public/occt/`。   |
 
 ---
 
@@ -65,7 +65,7 @@ npm run dev
 本地一键运行与 GitHub Actions（`.github/workflows/ci.yml`）完全一致的全套校验流程：
 
 ```bash
-npm run typecheck && npm run lint && npm run test && npm run build
+pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
 
 ---

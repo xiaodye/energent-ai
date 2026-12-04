@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Model3DViewportProps } from '@/lib/model-3d';
+
+type OrbitControlsImpl = ComponentRef<typeof OrbitControls>;
 
 function CameraRig({
   distance,
